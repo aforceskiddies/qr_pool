@@ -7,9 +7,14 @@ function doPost(e) {
   return ContentService.createTextOutput("ok");
 }
 
-// GET returns the list as CSV (used by pool.html).
-function doGet() {
+// GET returns the list as CSV, or as JSONP when ?callback=fn is given (used by index.html, avoids CORS).
+function doGet(e) {
   const rows = SpreadsheetApp.getActiveSheet().getDataRange().getValues();
-  const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const cb = e && e.parameter && e.parameter.callback;
+  if (cb && /^[A-Za-z_][\w]*$/.test(cb)) {
+    return ContentService.createTextOutput(cb + "(" + JSON.stringify(rows) + ")").setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("
+");
   return ContentService.createTextOutput(csv).setMimeType(ContentService.MimeType.CSV);
 }

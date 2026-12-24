@@ -11,8 +11,15 @@ const pool = createPoolScene(document.getElementById("c"));
 const slots = new Array(MAX).fill(null);
 let seen = 0, first = true;
 
-function parseCsv(t) { // rows of "a","b","c"
-  return t.split(/\r?\n/).filter(Boolean).map((l) => [...l.matchAll(/"((?:[^"]|"")*)"|([^,]+)/g)].map((m) => (m[1] ?? m[2]).replace(/""/g, '"')));
+function jsonp(url) { // script-tag load: no CORS; Apps Script wraps the rows in our callback
+  return new Promise((resolve, reject) => {
+    const cb = "pool_cb_" + Date.now(), el = document.createElement("script");
+    const done = () => { delete window[cb]; el.remove(); };
+    window[cb] = (d) => { done(); resolve(d); };
+    el.onerror = () => { done(); reject(new Error("load failed")); };
+    el.src = `${url}${url.includes("?") ? "&" : "?"}callback=${cb}&_=${Date.now()}`;
+    document.head.append(el);
+  });
 }
 
 function put(row, n, jump) {
@@ -26,12 +33,15 @@ function put(row, n, jump) {
 async function poll() {
   try {
     const rows = cfg.endpoint
-      ? parseCsv(await (await fetch(cfg.endpoint)).text())
+      ? await jsonp(cfg.endpoint)
       : JSON.parse(localStorage.getItem("pool") || "[]").map((r) => [r.id, r.name, r.shift]);
     const start = first ? Math.max(0, rows.length - MAX) : seen;
     for (let i = start; i < rows.length; i++) put(rows[i], i, !first);
     seen = rows.length; first = false;
     document.getElementById("count").textContent = `${rows.length} in the pool`;
-  } catch (e) { console.warn("poll failed", e); }
+  } catch (e) {
+    console.warn("poll failed", e);
+    document.getElementById("count").textContent = "Can't read sheet - redeploy Apps Script (see README)";
+  }
 }
 poll(); setInterval(poll, 5000);
