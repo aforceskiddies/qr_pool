@@ -2,7 +2,7 @@
 // Columns: A = employee id, B = full name, C = shift type (no header row).
 // Paste your Google Sheet ID here (the long part of its URL: /spreadsheets/d/<ID>/edit).
 // Leave empty only if this script was created from the sheet via Extensions > Apps Script.
-const SHEET_ID = "";
+const SHEET_ID = "16KXw3UbzZXrBeWzR7LG7HhzGysYt1Ik_I5_B0AwigYg";
 const sheet = () => (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive()).getSheets()[0];
 
 function doPost(e) {
