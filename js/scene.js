@@ -98,6 +98,12 @@ export function createPoolScene(canvas, { auto = false } = {}) {
     return it;
   }
 
+  function removeCat(it) {
+    scene.remove(it.cat, it.sign);
+    it.sign.material.map.dispose(); it.sign.material.dispose(); it.sign.geometry.dispose();
+    items.splice(items.indexOf(it), 1);
+  }
+
   function splash(x, z) {
     const geo = new THREE.BufferGeometry();
     const n = 40, pos = new Float32Array(n * 3), vel = [];
@@ -171,5 +177,5 @@ export function createPoolScene(canvas, { auto = false } = {}) {
     renderer.render(scene, camera);
   });
 
-  return { addCat };
+  return { addCat, removeCat };
 }
