@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan to join the pool</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+</head>
+<body class="qr-page">
+<h1>🐱 Scan to join the pool</h1>
+<div id="qr"></div>
+<p id="url"></p>
+<script>
+  // QR points at the form page (index.html) next to this file.
+  const url = new URL("./", location.href).href;
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  document.getElementById("qr").innerHTML = q.createSvgTag({ cellSize: 8, margin: 0 });
+  document.getElementById("url").textContent = url;
+</script>
+</body>
+</html>
