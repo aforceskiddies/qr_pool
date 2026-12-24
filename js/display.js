@@ -23,7 +23,7 @@ function jsonp(url) { // script-tag load: no CORS; Apps Script wraps the rows in
 }
 
 function put(row, n, jump) {
-  const [, name = "?", shift = ""] = row;
+  const [, name, shift = ""] = row;
   const s = n % MAX;
   if (slots[s]) pool.removeCat(slots[s]);
   const x = -3.6 + (s % COLS) * 2.4, z = -1.7 + Math.floor(s / COLS) * 1.7;
@@ -32,9 +32,10 @@ function put(row, n, jump) {
 
 async function poll() {
   try {
-    const rows = cfg.endpoint
+    let rows = cfg.endpoint
       ? await jsonp(cfg.endpoint)
       : JSON.parse(localStorage.getItem("pool") || "[]").map((r) => [r.id, r.name, r.shift]);
+    rows = rows.filter((r) => String(r[1] ?? "").trim()); // ignore rows with no name
     const start = first ? Math.max(0, rows.length - MAX) : seen;
     for (let i = start; i < rows.length; i++) put(rows[i], i, !first);
     seen = rows.length; first = false;
