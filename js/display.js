@@ -3,10 +3,6 @@ import { createPoolScene } from "./scene.js";
 const cfg = window.POOL_CONFIG;
 const COLS = 4, ROWS = 3, MAX = COLS * ROWS;
 
-const q = qrcode(0, "M");
-q.addData(new URL("join.html", location.href).href); q.make();
-document.getElementById("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-
 const pool = createPoolScene(document.getElementById("c"));
 const slots = new Array(MAX).fill(null);
 let seen = 0, first = true;

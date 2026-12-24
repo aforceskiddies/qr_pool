@@ -8,16 +8,16 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js" } }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
 <body>
 <div class="lights"></div>
-<div id="sceneView"><canvas id="c"></canvas></div>
-<aside id="qrCard">
-  <strong>🎄 Scan to join the pool 🐱</strong>
-  <div id="qr"></div>
-  <small id="count"></small>
-</aside>
+<div id="split">
+  <aside id="banner" role="img" aria-label="Scan the QR code to join the lucky draw pool contest"></aside>
+  <section id="sceneView">
+    <canvas id="c"></canvas>
+    <small id="count"></small>
+  </section>
+</div>
 <script src="config.js"></script>
 <script type="module" src="js/display.js"></script>
 </body>
