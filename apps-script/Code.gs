@@ -14,7 +14,6 @@ function doGet(e) {
   if (cb && /^[A-Za-z_][\w]*$/.test(cb)) {
     return ContentService.createTextOutput(cb + "(" + JSON.stringify(rows) + ")").setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("
-");
+  const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
   return ContentService.createTextOutput(csv).setMimeType(ContentService.MimeType.CSV);
 }
