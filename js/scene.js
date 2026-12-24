@@ -143,15 +143,17 @@ export function createPoolScene(canvas, { auto = false } = {}) {
   const items = []; // {cat, sign, born, mode, ox, oz}
   const splashes = [];
 
-  function addCat(name, shift, { x = 0, z = 0, jump = true } = {}) {
+  function addCat(name, shift, { x = 0, z = 0, jump = true, scale = 1 } = {}) {
     const cat = buildCat();
     const sign = nameSign(name, shift);
     cat.position.set(x, 0, z + (jump ? 3.5 : 0));
     scene.add(cat); scene.add(sign);
-    const it = { cat, sign, born: performance.now() / 1000, jump, ox: x, oz: z, phase: Math.random() * 6 };
+    const it = { cat, sign, born: performance.now() / 1000, jump, ox: x, oz: z, scale, phase: Math.random() * 6 };
     items.push(it);
     return it;
   }
+
+  function place(it, x, z, scale) { it.ox = x; it.oz = z; it.scale = scale; }
 
   function removeCat(it) {
     scene.remove(it.cat, it.sign);
@@ -196,7 +198,8 @@ export function createPoolScene(canvas, { auto = false } = {}) {
       tail.rotation.x = Math.sin(w * 2) * 0.3; tail.rotation.z = Math.sin(w * 1.4) * 0.3;
       head.rotation.set(0.1 + Math.sin(w * 0.7) * 0.05, 0, Math.sin(w * 0.5) * 0.08); // relaxed head tilt
     }
-    it.sign.position.set(cat.position.x, cat.position.y + 1.7, cat.position.z);
+    cat.scale.setScalar(it.scale); it.sign.scale.setScalar(it.scale);
+    it.sign.position.set(cat.position.x, cat.position.y + (1.5 + 0.2 * (1 - crowdNow)) * it.scale, cat.position.z);
     it.sign.quaternion.copy(camera.quaternion);
   }
 
@@ -205,17 +208,21 @@ export function createPoolScene(canvas, { auto = false } = {}) {
     if (canvas.width !== w * renderer.getPixelRatio() || canvas.height !== h * renderer.getPixelRatio()) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.position.set(0, 4.2, w / h < 1.3 ? Math.min(9.5 * 1.3 / (w / h) ** 0.9, 24) : 9.5);
-      camera.lookAt(0, 0.9, 0);
+      baseDist = w / h < 1.3 ? Math.min(9.5 * 1.3 / (w / h) ** 0.9, 24) : 9.5;
+      camera.updateProjectionMatrix();
       camera.updateProjectionMatrix();
     }
   }
 
+  let baseDist = 9.5, crowd = 0, crowdNow = 0;
   const timer = new THREE.Timer(); timer.connect(document);
   renderer.setAnimationLoop((ts) => {
     timer.update(ts);
     const dt = Math.min(timer.getDelta(), 0.1), t = performance.now() / 1000;
     resize();
+    crowdNow += (crowd - crowdNow) * Math.min(1, dt * 2); // glide the camera when the layout tier changes
+    camera.position.set(0, 6.2 + crowdNow * 3.5, baseDist - crowdNow * 1.2);
+    camera.lookAt(0, 0.4 - crowdNow * 0.2, 0);
     const p = waterGeo.attributes.position.array;
     for (let i = 0; i < p.length; i += 3) {
       p[i + 1] = Math.sin(base[i] * 0.8 + t * 1.5) * 0.04 + Math.cos(base[i + 2] * 1.1 + t * 1.2) * 0.04;
@@ -240,5 +247,5 @@ export function createPoolScene(canvas, { auto = false } = {}) {
     renderer.render(scene, camera);
   });
 
-  return { addCat, removeCat };
+  return { addCat, removeCat, place, setCrowd: (v) => { crowd = v; } };
 }

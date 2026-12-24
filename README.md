@@ -3,7 +3,7 @@
 Static site (GitHub Pages) with a three.js scene. People scan a QR code, enter **employee ID, full name, shift (Day/A/B/C)**, submit, and watch a cat jump into a pool and relax, with their name on a floating sign. Each entry is stored as a CSV row: `employee id, name, shift`.
 
 ## Files
-- `index.html` – display page: left 1/3 = banner picture (`assets/qr-banner.jpg`, contains the QR), right 2/3 = live pool (polls the sheet every 5 s; `js/display.js`)
+- `index.html` – display page: left 1/3 = banner picture (`assets/qr-banner.jpg`, contains the QR), right 2/3 = live pool (polls the sheet every 5 s, shows up to 50 cats and shrinks them as the pool fills; `js/display.js`)
 - `join.html` – the form people reach by scanning the QR; shows their own cat after submit (`js/main.js`)
 - `apps-script/Code.gs` – Google Sheet backend that stores the rows (GitHub Pages can't write files)
 - `config.js` – put your Apps Script URL in `endpoint`
