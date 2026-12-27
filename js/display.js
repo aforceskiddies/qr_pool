@@ -18,15 +18,14 @@ const pool = createPoolScene(document.getElementById("c"));
 const slots = new Array(MAX).fill(null);
 let seen = 0, first = true, tier = null;
 
-function jsonp(url) { // script-tag load: no CORS; Apps Script wraps the rows in our callback
-  return new Promise((resolve, reject) => {
-    const cb = "pool_cb_" + Date.now(), el = document.createElement("script");
-    const done = () => { delete window[cb]; el.remove(); };
-    window[cb] = (d) => { done(); resolve(d); };
-    el.onerror = () => { done(); reject(new Error("load failed")); };
-    el.src = `${url}${url.includes("?") ? "&" : "?"}callback=${cb}&_=${Date.now()}`;
-    document.head.append(el);
+async function fetchRows(url) {
+  const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`, {
+    method: "GET",
+    redirect: "follow",
+    credentials: "omit",
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
 }
 
 function put(row, n, jump, t) {
@@ -40,7 +39,7 @@ function put(row, n, jump, t) {
 async function poll() {
   try {
     let rows = cfg.endpoint
-      ? await jsonp(cfg.endpoint)
+      ? await fetchRows(cfg.endpoint)
       : JSON.parse(localStorage.getItem("pool") || "[]").map((r) => [r.id, r.name, r.shift]);
     rows = rows.filter((r) => String(r[1] ?? "").trim()); // ignore rows with no name
     const t = tierFor(Math.min(rows.length, MAX));
