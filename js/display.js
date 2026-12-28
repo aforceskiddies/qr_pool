@@ -55,4 +55,5 @@ async function poll() {
     console.warn("poll failed", e);
     document.getElementById("count").textContent = "Error: " + (e.message || e);
   }
+}
 poll(); setInterval(poll, 5000);
