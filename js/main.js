@@ -1,3 +1,5 @@
+import { readRows } from "./sheet.js";
+
 const cfg = window.POOL_CONFIG;
 const $ = (s) => document.querySelector(s);
 const form = $("#form"), err = $("#err"), dlg = $("#dup"), btn = form.querySelector("button");
@@ -14,7 +16,7 @@ for (const el of [idInput, nameInput]) el.addEventListener("input", () => { // f
 
 async function exists(id) {
   if (!cfg.endpoint) return JSON.parse(localStorage.getItem("pool") || "[]").some((r) => norm(r.id) === id);
-  const rows = await (await fetch(`${cfg.endpoint}?_=${Date.now()}`)).json();
+  const rows = await readRows(cfg.endpoint);
   return rows.some((r) => norm(r[0]) === id);
 }
 
@@ -27,7 +29,8 @@ async function save(rec) {
   }
   // text/plain avoids a CORS preflight, which Apps Script doesn't answer
   const res = await fetch(cfg.endpoint, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(rec) });
-  return res.json().catch(() => ({ ok: true })); // older script versions reply with plain "ok"
+  const text = await res.text();
+  try { return JSON.parse(text); } catch { return { ok: true }; } // older script versions reply with plain "ok"
 }
 
 function showDuplicate(id) {

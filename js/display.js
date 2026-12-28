@@ -1,4 +1,5 @@
 import { createPoolScene } from "./scene.js";
+import { readRows } from "./sheet.js";
 
 const cfg = window.POOL_CONFIG;
 const MAX = 50;
@@ -21,16 +22,6 @@ const norm = (v) => String(v ?? "").trim().toUpperCase();
 const me = norm(new URLSearchParams(location.search).get("me")); // just submitted from join.html: make their cat jump in
 if (me) history.replaceState(null, "", location.pathname);
 
-async function fetchRows(url) {
-  const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`, {
-    method: "GET",
-    redirect: "follow",
-    credentials: "omit",
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return await res.json();
-}
-
 function put(row, n, jump, t) {
   const [, name, shift = ""] = row;
   const s = n % MAX;
@@ -42,7 +33,7 @@ function put(row, n, jump, t) {
 async function poll() {
   try {
     let rows = cfg.endpoint
-      ? await fetchRows(cfg.endpoint)
+      ? await readRows(cfg.endpoint)
       : JSON.parse(localStorage.getItem("pool") || "[]").map((r) => [r.id, r.name, r.shift]);
     rows = rows.filter((r) => String(r[1] ?? "").trim()); // ignore rows with no name
     const t = tierFor(Math.min(rows.length, MAX));
