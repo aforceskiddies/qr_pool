@@ -5,20 +5,35 @@
 const SHEET_ID = "16KXw3UbzZXrBeWzR7LG7HhzGysYt1Ik_I5_B0AwigYg";
 const sheet = () => (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive()).getSheets()[0];
 
+const json = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+// Saves one row unless that employee id (case-insensitive) is already in column A.
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
-  const clean = (v) => String(v || "").replace(/^[=+\-@]/, "'$&").slice(0, 80); // block formula injection
-  sheet().appendRow([clean(d.id), clean(d.name), clean(d.shift)]);
-  return ContentService.createTextOutput("ok");
+  const clean = (v) => String(v || "").trim().toUpperCase().replace(/^[=+\-@]/, "'$&").slice(0, 80); // caps + block formula injection
+  const id = String(d.id || "").trim().toUpperCase();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000); // two people submitting at once must not both pass the check
+  try {
+    const sh = sheet();
+    if (sh.getDataRange().getValues().some((r) => String(r[0]).trim().toUpperCase() === id)) return json({ ok: false, duplicate: true });
+    sh.appendRow([clean(d.id), clean(d.name), clean(d.shift)]);
+  } finally {
+    lock.releaseLock();
+  }
+  return json({ ok: true });
 }
 
-// GET returns the list as CSV, or as JSONP when ?callback=fn is given (used by index.html, avoids CORS).
+// GET returns the rows as JSON; ?callback=fn gives JSONP, ?format=csv gives CSV.
 function doGet(e) {
   const rows = sheet().getDataRange().getValues();
-  const cb = e && e.parameter && e.parameter.callback;
-  if (cb && /^[A-Za-z_][\w]*$/.test(cb)) {
-    return ContentService.createTextOutput(cb + "(" + JSON.stringify(rows) + ")").setMimeType(ContentService.MimeType.JAVASCRIPT);
+  const p = (e && e.parameter) || {};
+  if (p.callback && /^[A-Za-z_]\w*$/.test(p.callback)) {
+    return ContentService.createTextOutput(p.callback + "(" + JSON.stringify(rows) + ")").setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
-  return ContentService.createTextOutput(csv).setMimeType(ContentService.MimeType.CSV);
+  if (p.format === "csv") {
+    const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+    return ContentService.createTextOutput(csv).setMimeType(ContentService.MimeType.CSV);
+  }
+  return json(rows);
 }

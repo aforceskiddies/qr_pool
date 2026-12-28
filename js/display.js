@@ -17,6 +17,9 @@ const spot = (s, t) => {
 const pool = createPoolScene(document.getElementById("c"));
 const slots = new Array(MAX).fill(null);
 let seen = 0, first = true, tier = null;
+const norm = (v) => String(v ?? "").trim().toUpperCase();
+const me = norm(new URLSearchParams(location.search).get("me")); // just submitted from join.html: make their cat jump in
+if (me) history.replaceState(null, "", location.pathname);
 
 async function fetchRows(url) {
   const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`, {
@@ -48,7 +51,7 @@ async function poll() {
       slots.forEach((it, s) => it && pool.place(it, ...spot(s, t), t.scale));
     }
     const start = first ? Math.max(0, rows.length - MAX) : seen;
-    for (let i = start; i < rows.length; i++) put(rows[i], i, !first, t);
+    for (let i = start; i < rows.length; i++) put(rows[i], i, !first || (me && norm(rows[i][0]) === me), t);
     seen = rows.length; first = false;
     document.getElementById("count").textContent = `${rows.length} in the pool`;
   } catch (e) {

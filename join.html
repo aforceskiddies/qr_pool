@@ -5,11 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pool Party Poll</title>
 <link rel="stylesheet" href="style.css">
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js"
-} }
-</script>
 </head>
 <body>
 <div class="lights"></div>
@@ -17,10 +12,10 @@
   <form id="form" autocomplete="off">
     <h1>🎅 Join the Pool 🎄</h1>
     <label>Employee ID
-      <input name="id" required maxlength="20" inputmode="text" pattern="[A-Za-z0-9\-]+" title="Letters, numbers and dashes">
+      <input name="id" required maxlength="20" inputmode="text" autocapitalize="characters" pattern="[A-Za-z0-9\-]+" title="Letters, numbers and dashes">
     </label>
     <label>Full name
-      <input name="name" required maxlength="40">
+      <input name="name" required maxlength="40" autocapitalize="characters">
     </label>
     <label>Shift type
       <select name="shift" required></select>
@@ -29,10 +24,10 @@
     <p id="err" role="alert"></p>
   </form>
 </main>
-<div id="sceneView" hidden>
-  <canvas id="c"></canvas>
-  <button id="again" type="button">Add another</button>
-</div>
+<dialog id="dup">
+  <p>⚠️ Employee ID <strong id="dupId"></strong> is already submitted.</p>
+  <button id="dupOk" type="button">OK</button>
+</dialog>
 <script src="config.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
