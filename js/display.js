@@ -51,7 +51,7 @@ async function poll() {
     for (let i = start; i < rows.length; i++) put(rows[i], i, !first, t);
     seen = rows.length; first = false;
     document.getElementById("count").textContent = `${rows.length} in the pool`;
-  }   } catch (e) {
+  } catch (e) {
     console.warn("poll failed", e);
     document.getElementById("count").textContent = "Error: " + (e.message || e);
   }
