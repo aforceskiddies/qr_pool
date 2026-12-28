@@ -47,7 +47,9 @@ async function poll() {
     document.getElementById("count").textContent = `${rows.length} in the pool`;
   } catch (e) {
     console.warn("poll failed", e);
-    document.getElementById("count").textContent = "Error: " + (e.message || e);
+    const el = document.getElementById("count");
+    el.textContent = `Reconnecting... (${seen} in the pool)`; // keep the cats on screen; the next poll retries
+    el.title = e.message || String(e);
   }
 }
 poll(); setInterval(poll, 5000);
